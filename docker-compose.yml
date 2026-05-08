@@ -1,0 +1,16 @@
+services:
+  api:
+    build: ./api
+    expose:
+      - "8000"
+    environment:
+      - LOG_LEVEL=DEBUG
+
+  web:
+    build: ./web
+    ports:
+      - "8887:80"
+    environment:
+      - PUBLIC_URL=http://localhost:8887
+    depends_on:
+      - api
