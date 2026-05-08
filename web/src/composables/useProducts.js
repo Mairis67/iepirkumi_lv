@@ -2,21 +2,6 @@ import { ref } from 'vue'
 
 const API = import.meta.env.VITE_API_BASE_URL ?? ''
 
-function validateRows(rows) {
-  const errors = []
-  rows.forEach((row, index) => {
-    const quantity = Number(row.quantity)
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      errors.push({
-        row: index,
-        field: 'quantity',
-        message: 'Daudzumam jābūt pozitīvam veselam skaitlim',
-      })
-    }
-  })
-  return errors
-}
-
 export function useProducts() {
   const result = ref(null)
   const errors = ref([])
@@ -27,22 +12,15 @@ export function useProducts() {
     errors.value = []
     result.value = null
 
-    const clientErrors = validateRows(rows)
-    if (clientErrors.length) {
-      errors.value = clientErrors
-      loading.value = false
-      return
-    }
-
     try {
       const res = await fetch(`${API}/api/products/check`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           rows: rows.map(r => ({
-            article: (r.article ?? '').trim(),
-            quantity: Number(r.quantity),
-            price: Number(r.price),
+            article: String(r.article ?? '').trim(),
+            quantity: String(r.quantity ?? '').trim(),
+            price: String(r.price ?? '').trim(),
           })),
         }),
       })

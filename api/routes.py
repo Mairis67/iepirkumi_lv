@@ -23,14 +23,18 @@ def check_products():
     logger.info("checking %d rows", len(rows))
 
     all_errors = []
+    parsed_rows = []
     for index, row in enumerate(rows):
-        all_errors.extend(validate_row(index, row))
+        row_errors, parsed = validate_row(index, row)
+        all_errors.extend(row_errors)
+        if parsed is not None:
+            parsed_rows.append(parsed)
 
     if all_errors:
         logger.info("validation failed: %d errors", len(all_errors))
         return jsonify({"errors": all_errors}), 400
 
-    products = [Product(article=row["article"].strip(), quantity=row["quantity"], price=row["price"]) for row in rows]
+    products = [Product(**row) for row in parsed_rows]
     total = round(sum(p.quantity * p.price for p in products), 2)
     logger.info("check succeeded: %d rows, total=%.2f", len(products), total)
     return jsonify({"total": total, "total_in_words": amount_to_words(total)})

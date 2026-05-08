@@ -28,15 +28,15 @@ defineEmits(['remove'])
       </div>
       <div class="field">
         <input
-          v-model.number="row.quantity"
-          type="number" step="1" min="0" inputmode="numeric"
+          v-model="row.quantity"
+          type="text" inputmode="numeric"
           :class="{ 'has-error': errorFor(index, 'quantity') }"
         />
       </div>
       <div class="field">
         <input
-          v-model.number="row.price"
-          type="number" step="0.01" min="0" inputmode="decimal"
+          v-model="row.price"
+          type="text" inputmode="decimal"
           :class="{ 'has-error': errorFor(index, 'price') }"
         />
       </div>
